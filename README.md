@@ -52,7 +52,7 @@ You need **git**, **make**, **GnuPG 2.5 or newer** (for post-quantum keys), and 
 ```bash
 xcode-select --install              # gives you git + make
 # Install Homebrew from https://brew.sh, then:
-git clone <repo-url> && cd gpg-from-scratch
+git clone https://github.com/ccloes/gpg-from-scratch && cd gpg-from-scratch
 make prereqs                        # Homebrew gnupg (2.5.x) + pinentry-mac (a proper passphrase dialog)
 ```
 </details>
@@ -66,7 +66,7 @@ wsl --install -d Ubuntu     # reboot when asked, then open "Ubuntu" from the Sta
 Then inside Ubuntu:
 ```bash
 sudo apt-get update && sudo apt-get install -y git make
-git clone <repo-url> && cd gpg-from-scratch
+git clone https://github.com/ccloes/gpg-from-scratch && cd gpg-from-scratch
 make prereqs
 ```
 `make prereqs` builds GnuPG 2.5 inside Ubuntu (Ubuntu's own package is 2.4, without post-quantum support).
@@ -77,7 +77,7 @@ make prereqs
 
 ```bash
 sudo apt-get install -y git make     # or: sudo dnf install -y git make
-git clone <repo-url> && cd gpg-from-scratch
+git clone https://github.com/ccloes/gpg-from-scratch && cd gpg-from-scratch
 make prereqs                         # builds GnuPG 2.5 from source if your distro's gpg is older (needs sudo)
 ```
 </details>
@@ -92,6 +92,7 @@ export GPG_TTY=$(tty)
 
 ## Step 1: Join the Guild (`.env`)
 
+Run these one at a time:
 ```bash
 make setup        # asks for your guild name (e.g. alice), the email for your key, and your vault folder
 make check        # ✅ gpg 2.5.x with post-quantum Kyber, settings OK

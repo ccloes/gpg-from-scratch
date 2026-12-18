@@ -21,13 +21,13 @@ SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
 say "🔧 Building GnuPG 2.5 into $PREFIX (symlinks in $BIN_LINKS)"
 if command -v apt-get >/dev/null; then
   $SUDO apt-get update -y -q
-  $SUDO apt-get install -y -q build-essential git autoconf automake libtool gettext pkg-config \
+  $SUDO apt-get install -y -q build-essential git autoconf automake libtool gettext pkg-config bison \
     zlib1g-dev libbz2-dev libsqlite3-dev libreadline-dev pinentry-curses
 elif command -v dnf >/dev/null; then
-  $SUDO dnf install -y gcc make git autoconf automake libtool gettext-devel pkgconf-pkg-config \
+  $SUDO dnf install -y gcc make git autoconf automake libtool gettext-devel pkgconf-pkg-config bison \
     zlib-devel bzip2-devel sqlite-devel readline-devel pinentry
 else
-  say "Install a C compiler, git, autoconf, automake, libtool, gettext, zlib/bzip2/sqlite/readline headers, then re-run."
+  say "Install a C compiler, git, autoconf, automake, libtool, gettext, bison (yacc), zlib/bzip2/sqlite/readline headers, then re-run."
 fi
 
 SRC="$(mktemp -d)"
@@ -59,6 +59,22 @@ for b in gpg gpgv gpgconf gpg-agent gpg-connect-agent gpgsm gpgtar dirmngr; do
   [ -x "$PREFIX/bin/$b" ] && $SUDO ln -sf "$PREFIX/bin/$b" "$BIN_LINKS/$b"
 done
 find "$SRC" -type f -delete; find "$SRC" -depth -type d -empty -delete
+
+# The new gpg-agent looks for pinentry (the passphrase prompt) in its own prefix, $PREFIX/bin/pinentry,
+# which we don't build. Point that path at the distro's pinentry, else key operations fail with "No pinentry".
+if [ ! -e "$PREFIX/bin/pinentry" ]; then
+  for p in /usr/bin/pinentry /usr/bin/pinentry-curses; do
+    [ -x "$p" ] && { $SUDO ln -sf "$p" "$PREFIX/bin/pinentry"; break; }
+  done
+fi
+
+# Ubuntu/Debian's gpg 2.4 ships systemd user sockets that hold the agent's socket and start
+# /usr/bin/gpg-agent (2.4, no Kyber) whenever anything connects, so killing the agent isn't enough.
+# Mask them so the new gpg starts its own 2.5 agent. (Undo: systemctl --user unmask <same units>)
+if command -v systemctl >/dev/null && systemctl --user show-environment >/dev/null 2>&1; then
+  systemctl --user mask --now gpg-agent.socket gpg-agent-extra.socket gpg-agent-browser.socket \
+    gpg-agent-ssh.socket gpg-agent.service >/dev/null 2>&1 || true
+fi
 
 # Stop any old 2.4 agent so the new one starts on next use
 gpgconf --kill all 2>/dev/null || true

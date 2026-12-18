@@ -7,9 +7,7 @@
 ## 1.1 Look before you forge
 
 ```bash
-source .env                # $STUDENT and $STUDENT_EMAIL, from make setup
-gpg --version              # 2.2 or newer
-gpg --list-secret-keys     # probably empty. That's about to change
+gpg --list-secret-keys     # will output nothing. That's about to change when we add keys...
 ```
 
 ## 1.2 Forge it (post-quantum!) ⚛️
@@ -32,6 +30,7 @@ Copy the 40-character fingerprint it prints (or run `make whoami`).
 
 **Strike 2: your post-quantum encryption subkey:**
 
+replace <YOUR-FINGERPRINT> with the The 40 character fingerprint (a few lines up and a lot of All-caps characters and numbers)
 ```bash
 gpg --quick-add-key <YOUR-FINGERPRINT> ky768_cv25519 encr 2y
 ```
@@ -76,7 +75,7 @@ gpg --fingerprint $STUDENT_EMAIL
 make whoami
 ```
 
-## 1.4 Where did it go?
+## 1.4 Where are the private keys?
 
 ```bash
 ls ~/.gnupg
@@ -87,7 +86,7 @@ ls ~/.gnupg/openpgp-revocs.d       # 👀 GnuPG already made you an emergency re
 Your key lives in `~/.gnupg`, **not** in this repo. Good: git can never accidentally publish it.
 
 ## 🏁 Check
-
+run this command to check your work and get your badge!
 ```bash
 make verify-forge
 ```
