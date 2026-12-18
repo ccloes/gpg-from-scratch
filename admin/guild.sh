@@ -89,8 +89,9 @@ EOF
 
 update_readme() { # replace the block between the markers in README.md
   local block="$1" f="$ROOT/README.md"
-  awk -v block="$block" '
-    /<!-- GUILDMASTER-FPR-START -->/ {print; print block; skip=1; next}
+  # Pass via the environment: BSD awk (macOS) rejects newlines in `-v` values.
+  BLOCK="$block" awk '
+    /<!-- GUILDMASTER-FPR-START -->/ {print; print ENVIRON["BLOCK"]; skip=1; next}
     /<!-- GUILDMASTER-FPR-END -->/ {skip=0}
     !skip {print}' "$f" >"$f.tmp" && mv "$f.tmp" "$f"
 }

@@ -50,7 +50,12 @@ deaddrop-policy: ## Create/update the shared student policy (EXPIRES_HOURS=24)
 
 deaddrop-student: ## One IAM user + key per student → admin/out/<name>.env   STUDENTS="alice bob"
 	@test -n "$(STUDENTS)" || { echo "Usage: make deaddrop-student STUDENTS=\"alice bob\""; exit 1; }
-	@bash deaddrop-aws.sh student $(STUDENTS)
+	@todo=(); \
+	for s in $(STUDENTS); do \
+	  if [ -f "out/$$s.env" ]; then echo "⏭️  $$s already created (admin/out/$$s.env), skipping"; \
+	  else todo+=("$$s"); fi; \
+	done; \
+	if [ "$${#todo[@]}" -gt 0 ]; then bash deaddrop-aws.sh student "$${todo[@]}"; fi
 
 deaddrop-audit: ## List the bucket's contents and the student users
 	@bash deaddrop-aws.sh audit
