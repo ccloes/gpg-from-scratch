@@ -14,7 +14,7 @@ git pull                                    # the instructor may have just publi
 gpg --show-keys scroll/guildmaster-keys.asc
 ```
 
-Two keys. Same name. Same email. Only the **fingerprints** differ.
+Two keys. Same name. Same email. Only the **fingerprints** differ (yours will have different fingerprints than this example):
 
 ```
 pub   ed25519 2026-12-16 [SC] [expires: 2027-12-16]
@@ -103,7 +103,7 @@ Fell for the impostor? `make verify-scroll` will tell you, and how to undo it (`
 
 ## 6.5 Bonus: write back to the Guildmaster ✉️
 
-The Guildmaster left an inbox: [`scroll/write-to-the-guildmaster.html`](../scroll/write-to-the-guildmaster.html), the field kit page with the **real** Guildmaster key baked in.
+The Guildmaster left an inbox: open the hosted page at [https://cipher-guild-deaddrop-class-12-17.s3.us-west-2.amazonaws.com/index.html](https://cipher-guild-deaddrop-class-12-17.s3.us-west-2.amazonaws.com/index.html) (or open [`scroll/write-to-the-guildmaster.html`](../scroll/write-to-the-guildmaster.html) locally in your browser) — the field kit page with the **real** Guildmaster key baked in.
 
 The Guildmaster's key carries two encryption subkeys: a post-quantum `ky768_cv25519` one (which `gpg` 2.5 uses) and a classic `cv25519` one, kept **only** so this browser page can work. Your reply from the page is therefore classic encryption. Real organizations keep exactly this kind of "transition" key while their tools catch up.
 

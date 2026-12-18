@@ -58,7 +58,7 @@ Students send you messages encrypted in `scroll/write-to-the-guildmaster.html`. 
 
 ### The browser field kit
 
-`web/encrypt.html` is one self-contained file (OpenPGP.js inlined, no network access). Students can double-click it; nothing to host. To publish it, turn on GitHub Pages for the repo, or copy the single file to any static host. Bake in any key with `web/build.sh --key <file.asc> --out <page.html>`. Background, and how it differs from the old meerkat page: [`web/README.md`](../web/README.md).
+`web/encrypt.html` is one self-contained file (OpenPGP.js inlined, no network access). Students can double-click it; nothing to host. To publish the Guildmaster reply page (`scroll/write-to-the-guildmaster.html`) on your S3 Dead Drop bucket, run `make deaddrop-web` and validate it with `make deaddrop-test`. Share the **HTTPS** URL (`https://<DEADDROP_BUCKET>.s3.<REGION>.amazonaws.com/index.html`), not the plain-HTTP `s3-website-...` URL — browsers disable Web Crypto (`crypto.subtle`) over HTTP, which breaks OpenPGP.js. You can also bake in any key with `web/build.sh --key <file.asc> --out <page.html>`. Background, and how it differs from the old meerkat page: [`web/README.md`](../web/README.md).
 
 ### Protect the Guild keys
 
@@ -74,9 +74,11 @@ Use your own admin AWS login (profile/SSO). In `admin/.env` set `AWS_PROFILE`, `
 
 ```bash
 cd admin
-make deaddrop-bucket                         # private bucket, public access blocked, objects expire after 7 days
+make deaddrop-bucket                         # bucket + website config (only index.html is public; keys/ & drop/ stay private; 7-day expiry)
+make deaddrop-web                            # upload scroll/write-to-the-guildmaster.html → https://<bucket>.s3.<region>.amazonaws.com/index.html
+make deaddrop-test                           # verify HTTPS page, 403 on private paths, baked-in key, and encrypt/decrypt round-trip
 make deaddrop-policy                         # ONE shared IAM policy, hard-expires after EXPIRES_HOURS
-make deaddrop-student STUDENTS="alice bob"   # one IAM user + access key each → admin/out/<name>.env
+make deaddrop-student STUDENTS="alice bob"   # one IAM user + access key each → admin/out/<name>.env (skips already-created students)
 ```
 
 Send each student their `admin/out/<name>.env` **privately** (DM, not a shared channel). They append it to their `.env` (Quest 7.1).
