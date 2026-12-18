@@ -154,6 +154,34 @@ Your key lives in `~/.gnupg`, **not** in this repo, so it stays after you delete
 | The browser field kit refuses your key | Expected: OpenPGP.js can't use Kyber keys yet (Quest 4.6) |
 | Forgot your passphrase | There's no recovery (that's the point). Revoke the key with your revocation certificate and make a new one |
 
+## FAQ
+
+### How do I delete and regenerate my key?
+
+It depends on why you're starting over:
+
+* **Just want a fresh start (practice / typo / wrong email):**
+  1. List your existing key(s) to get the 40-character fingerprint, then delete it (GnuPG will ask you to confirm):
+     ```bash
+     source .env
+     gpg --list-keys "$STUDENT_EMAIL"
+     gpg --delete-secret-and-public-keys <40-CHAR-FINGERPRINT>
+     ```
+     *(If only a public key is left behind, use `gpg --delete-keys <40-CHAR-FINGERPRINT>`. If `gpg --quick-generate-key` still says `A key for "..." already exists`, run `gpg --list-keys` and delete any remaining key with that same name/email.)*
+  2. *(Optional)* Remove old backups in `$VAULT` (`rm -rf "$VAULT"`), and run `make clean-local` if you also want to clear `out/` and your badges.
+  3. *(Optional)* If you want to change your name or email, run `make setup FORCE=1`.
+  4. Repeat [Quest 1](quests/1-forge.md) (`gpg --quick-generate-key` and `gpg --quick-add-key`) and re-run `make verify-forge`.
+  5. If you already shared your old key with a partner or uploaded it to the Dead Drop, re-export (`gpg --armor --export "$STUDENT_EMAIL" > "out/$STUDENT.pub.asc"`), re-upload (`make drop-key`), and redo the fingerprint check with your partner.
+
+* **Lost your passphrase or think your key leaked (the real-world way):**
+  1. Import your revocation certificate from Quest 2 so the old key is marked `[revoked]`:
+     ```bash
+     source .env
+     gpg --import "$VAULT/revoke-$STUDENT.asc"
+     ```
+     Send the revoked public key to anyone who had your old key so they stop trusting it.
+  2. Forge a new key by repeating [Quest 1](quests/1-forge.md), export it, and redo the Quest 3 fingerprint check with your partner.
+
 ## Instructors
 
 See [`docs/INSTRUCTOR.md`](docs/INSTRUCTOR.md). The short version: `cd admin && make setup keys`, edit `admin/scroll.txt`, `make seal`, commit and push. That replaces the 🚧 placeholders. The S3 Dead Drop (Quest 7) is an optional second step.
