@@ -3,7 +3,7 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 .PHONY: help setup check keys seal preview fpr reset backup page read \
-        deaddrop-bucket deaddrop-policy deaddrop-student deaddrop-audit deaddrop-teardown
+        deaddrop-bucket deaddrop-web deaddrop-test deaddrop-policy deaddrop-student deaddrop-audit deaddrop-teardown
 
 help: ## Show this help
 	@echo ""; echo "  🧙 Guildmaster console"; echo ""
@@ -42,8 +42,14 @@ backup: ## Passphrase-encrypted backup of the admin keyring (admin/guild-keyring
 	@bash guild.sh backup
 
 ## ---- Step B (optional): Quest 7, the S3 Dead Drop --------------------------------
-deaddrop-bucket: ## Create the shared, private S3 bucket (DEADDROP_BUCKET in admin/.env)
+deaddrop-bucket: ## Create the shared S3 bucket + static website hosting (DEADDROP_BUCKET in admin/.env)
 	@bash deaddrop-aws.sh bucket
+
+deaddrop-web: ## Upload scroll/write-to-the-guildmaster.html to the S3 website   [FILE=...]
+	@bash deaddrop-aws.sh web $(FILE)
+
+deaddrop-test: ## Validate the S3 website + baked-in key + encrypt/decrypt round-trip   [TARGET=...]
+	@bash test-web.sh $(TARGET)
 
 deaddrop-policy: ## Create/update the shared student policy (EXPIRES_HOURS=24)
 	@bash deaddrop-aws.sh policy

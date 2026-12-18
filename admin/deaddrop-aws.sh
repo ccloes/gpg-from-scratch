@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Optional Quest 7 infrastructure: one shared S3 bucket + one tiny IAM user per student.
 # Run with YOUR admin AWS credentials (profile/SSO), via admin/Makefile.
-#   deaddrop-aws.sh bucket              create the bucket (private, encrypted at rest, objects expire after 7 days)
+#   deaddrop-aws.sh bucket              create the bucket (static website for index.html, private drops, objects expire after 7 days)
+#   deaddrop-aws.sh web [FILE]          upload the HTML page to the bucket's static website (default: scroll/write-to-the-guildmaster.html)
 #   deaddrop-aws.sh policy              create/update the shared student policy (with a hard expiry)
 #   deaddrop-aws.sh student NAME...     create IAM user(s) + access keys → admin/out/<name>.env
 #   deaddrop-aws.sh audit               list what's in the bucket and who has access
@@ -11,6 +12,7 @@
 # That is deliberate: the bucket is "untrusted storage". Only encryption keeps the drops private.
 set -euo pipefail
 ADMIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$ADMIN/.." && pwd)"
 say() { printf '%s\n' "$*"; }
 die() { printf '❌ %s\n' "$*" >&2; exit 1; }
 # shellcheck disable=SC1091
@@ -25,6 +27,7 @@ ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
 POLICY_ARN="arn:aws:iam::$ACCOUNT:policy$IAM_PATH$POLICY_NAME"
 
 expiry() { date -u -d "+$EXPIRES_HOURS hours" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v "+${EXPIRES_HOURS}H" +%Y-%m-%dT%H:%M:%SZ; }
+website_url() { printf 'https://%s.s3.%s.amazonaws.com/index.html\n' "$BUCKET" "$REGION"; }
 
 policy_doc() {
   cat <<EOF
@@ -49,12 +52,36 @@ cmd_bucket() {
     else aws s3api create-bucket --bucket "$BUCKET" --create-bucket-configuration LocationConstraint="$REGION" >/dev/null; fi
     say "🪣 Created s3://$BUCKET in $REGION"
   fi
+  # Allow a bucket policy for public read of index.html only; keep ACLs blocked and keys/ + drop/ private.
   aws s3api put-public-access-block --bucket "$BUCKET" --public-access-block-configuration \
-    BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+    BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=false,RestrictPublicBuckets=false
+  aws s3api put-bucket-website --bucket "$BUCKET" --website-configuration \
+    '{"IndexDocument":{"Suffix":"index.html"}}'
+  aws s3api put-bucket-policy --bucket "$BUCKET" --policy "$(cat <<EOF
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "PublicReadWebsite",
+    "Effect": "Allow",
+    "Principal": "*",
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::$BUCKET/index.html"
+  }]
+}
+EOF
+)"
   aws s3api put-bucket-tagging --bucket "$BUCKET" --tagging 'TagSet=[{Key=Lab,Value=gpg-lab}]'
   aws s3api put-bucket-lifecycle-configuration --bucket "$BUCKET" --lifecycle-configuration \
     '{"Rules":[{"ID":"expire-drops","Status":"Enabled","Filter":{"Prefix":""},"Expiration":{"Days":7}}]}'
-  say "🔒 Public access blocked, objects auto-expire after 7 days (S3 encrypts at rest by default)"
+  say "🌐 Static website enabled (only index.html is public; keys/ and drop/ remain private): $(website_url)"
+  [ -f "$ROOT/scroll/write-to-the-guildmaster.html" ] && cmd_web || true
+}
+
+cmd_web() {
+  local html="${1:-$ROOT/scroll/write-to-the-guildmaster.html}"
+  [ -f "$html" ] || die "$html not found. Run: make seal (or make page)"
+  aws s3 cp "$html" "s3://$BUCKET/index.html" --content-type "text/html; charset=utf-8" >/dev/null
+  say "🌐 Uploaded $(basename "$html") → $(website_url)"
 }
 
 cmd_policy() {
@@ -124,9 +151,10 @@ cmd_teardown() {
 c="${1:-}"; shift || true
 case "$c" in
   bucket) cmd_bucket ;;
+  web) cmd_web "$@" ;;
   policy) cmd_policy ;;
   student) cmd_student "$@" ;;
   audit) cmd_audit ;;
   teardown) cmd_teardown ;;
-  *) die "usage: deaddrop-aws.sh bucket|policy|student NAME...|audit|teardown" ;;
+  *) die "usage: deaddrop-aws.sh bucket|web [FILE]|policy|student NAME...|audit|teardown" ;;
 esac
