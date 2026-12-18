@@ -4,10 +4,11 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Teaching aid: print each gpg command right before it runs. exec 3>&2 keeps a handle on the terminal,
-# so the echo still shows even when a call redirects its own stderr (2>/dev/null).
+# Teaching aid: print main commands (gpg, aws) right before they run. Silence with: make TRACE=0 <target>
 exec 3>&2
-gpg() { { printf '  + gpg'; printf ' %q' "$@"; printf '\n'; } >&3; command gpg "$@"; }
+_echo_cmd() { [ "${TRACE:-1}" = 1 ] && { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; }
+gpg() { _echo_cmd gpg "$@"; command gpg "$@"; }
+aws() { _echo_cmd aws "$@"; command aws "$@"; }
 
 say()  { printf '%s\n' "$*"; }
 die()  { printf '❌ %s\n' "$*" >&2; exit 1; }

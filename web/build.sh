@@ -5,6 +5,12 @@
 #   OPENPGP_VERSION=6.3.3 web/build.sh             pin a different OpenPGP.js release from npm
 # Needs: npm (only to fetch OpenPGP.js), python3.
 set -euo pipefail
+# Teaching aid: print main commands (npm, tar, python3) right before they run. Silence with: make TRACE=0 <target>
+exec 3>&2
+_echo_cmd() { [ "${TRACE:-1}" = 1 ] && { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; }
+npm() { _echo_cmd npm "$@"; command npm "$@"; }
+tar() { _echo_cmd tar "$@"; command tar "$@"; }
+python3() { _echo_cmd python3 "$@"; command python3 "$@"; }
 WEB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERSION="${OPENPGP_VERSION:-6.3.3}"
 KEY=""; OUT="$WEB/encrypt.html"; TITLE=""

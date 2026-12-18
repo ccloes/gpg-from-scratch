@@ -5,9 +5,11 @@ ok=1
 have() { command -v "$1" >/dev/null 2>&1; }
 need() { if have "$1"; then echo "✅ $1: $2"; else echo "❌ $1 missing: $3"; ok=0; fi; }
 want() { if have "$1"; then echo "✅ $1: $2"; else echo "➖ $1 not found (only needed for: $3)"; fi; }
-# Teaching aid: print each gpg command right before it runs (exec 3>&2 survives per-call 2>/dev/null).
+# Teaching aid: print main commands (gpg, aws) right before they run. Silence with: make TRACE=0 <target>
 exec 3>&2
-gpg() { { printf '  + gpg'; printf ' %q' "$@"; printf '\n'; } >&3; command gpg "$@"; }
+_echo_cmd() { [ "${TRACE:-1}" = 1 ] && { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; }
+gpg() { _echo_cmd gpg "$@"; command gpg "$@"; }
+aws() { _echo_cmd aws "$@"; command aws "$@"; }
 
 need gpg "$(gpg --version 2>/dev/null | head -1)" "install GnuPG 2.5+ (from the repo root: make prereqs)"
 if have gpg && ! gpg --version | grep -q Kyber; then echo "❌ gpg has no Kyber (post-quantum) support: need GnuPG 2.5+. From the repo root: make prereqs"; ok=0; fi

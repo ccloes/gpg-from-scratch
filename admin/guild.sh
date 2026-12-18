@@ -17,9 +17,11 @@ GH="$ADMIN/.guild-gnupg"
 ROLES="$GH/roles"
 SCROLLS="$ROOT/scroll"
 say() { printf '%s\n' "$*"; }
-# Teaching aid: print each gpg command right before it runs (exec 3>&2 survives per-call 2>/dev/null).
+# Teaching aid: print main commands (gpg, tar) right before they run. Silence with: make TRACE=0 <target>
 exec 3>&2
-gpg() { { printf '  + gpg'; printf ' %q' "$@"; printf '\n'; } >&3; command gpg "$@"; }
+_echo_cmd() { [ "${TRACE:-1}" = 1 ] && { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; }
+gpg() { _echo_cmd gpg "$@"; command gpg "$@"; }
+tar() { _echo_cmd tar "$@"; command tar "$@"; }
 gpg --version 2>/dev/null | grep -q Kyber || { printf '❌ %s\n' "The admin console needs GnuPG 2.5+ with Kyber (post-quantum). From the repo root: make prereqs" >&2; exit 1; }
 die() { printf '❌ %s\n' "$*" >&2; exit 1; }
 gpgg() { gpg --homedir "$GH" --batch "$@"; }

@@ -11,6 +11,10 @@
 # What students CAN do: list + read EVERYTHING in the bucket, write keys/<their-name>.pub.asc, write under drop/.
 # That is deliberate: the bucket is "untrusted storage". Only encryption keeps the drops private.
 set -euo pipefail
+# Teaching aid: print main commands (aws) right before they run. Silence with: make TRACE=0 <target>
+exec 3>&2
+_echo_cmd() { [ "${TRACE:-1}" = 1 ] && { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; }
+aws() { _echo_cmd aws "$@"; command aws "$@"; }
 ADMIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$ADMIN/.." && pwd)"
 say() { printf '%s\n' "$*"; }
