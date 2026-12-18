@@ -8,6 +8,9 @@ ADMIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$ADMIN/.." && pwd)"
 say() { printf '%s\n' "$*"; }
 die() { printf '❌ %s\n' "$*" >&2; exit 1; }
+# Teaching aid: print each gpg command right before it runs (exec 3>&2 survives per-call 2>/dev/null).
+exec 3>&2
+gpg() { { printf '  + gpg'; printf ' %q' "$@"; printf '\n'; } >&3; command gpg "$@"; }
 # shellcheck disable=SC1091
 [ -f "$ADMIN/.env" ] && { set -a; . "$ADMIN/.env"; set +a; }
 # shellcheck disable=SC1091

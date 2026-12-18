@@ -7,6 +7,9 @@ DRY_RUN="${DRY_RUN:-0}"; WITH_AWS="${WITH_AWS:-0}"
 say() { printf '%s\n' "$*"; }
 run() { if [ "$DRY_RUN" = 1 ]; then say "   [dry-run] $*"; else say "   \$ $*"; eval "$@"; fi; }
 have() { command -v "$1" >/dev/null 2>&1; }
+# Teaching aid: print each gpg command right before it runs (exec 3>&2 survives per-call 2>/dev/null).
+exec 3>&2
+gpg() { { printf '  + gpg'; printf ' %q' "$@"; printf '\n'; } >&3; command gpg "$@"; }
 pq_gpg() { have gpg && gpg --version 2>/dev/null | grep -q Kyber; }
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"

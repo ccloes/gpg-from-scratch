@@ -10,6 +10,9 @@ set -euo pipefail
 
 PREFIX="${PREFIX:-/opt/gnupg-2.5}"
 BIN_LINKS="${BIN_LINKS:-/usr/local/bin}"
+# Teaching aid: print each gpg command right before it runs (exec 3>&2 survives per-call 2>/dev/null).
+exec 3>&2
+gpg() { { printf '  + gpg'; printf ' %q' "$@"; printf '\n'; } >&3; "$BIN_LINKS/gpg" "$@"; }
 # Pinned release tags (tested together)
 VERS=(libgpg-error:libgpg-error-1.58 npth:npth-1.8 libassuan:libassuan-3.0.2 libksba:libksba-1.8.0 libgcrypt:libgcrypt-1.12.5 gnupg:gnupg-2.5.25)
 # libgpg-error's GitHub tags are named gpgrt-*, so map the tag we ask for
@@ -79,7 +82,7 @@ fi
 # Stop any old 2.4 agent so the new one starts on next use
 gpgconf --kill all 2>/dev/null || true
 hash -r
-say "✅ $("$BIN_LINKS/gpg" --version | head -1) installed."
-"$BIN_LINKS/gpg" --version | grep -q Kyber && say "✅ Kyber (ML-KEM) post-quantum encryption available"
+say "✅ $(gpg --version | head -1) installed."
+gpg --version | grep -q Kyber && say "✅ Kyber (ML-KEM) post-quantum encryption available"
 case ":$PATH:" in *":$BIN_LINKS:"*) ;; *) say "⚠️  Add $BIN_LINKS to the front of your PATH." ;; esac
 say "   Open a NEW terminal, then check: gpg --version   (should say 2.5.x)"

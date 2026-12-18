@@ -4,6 +4,11 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# Teaching aid: print each gpg command right before it runs. exec 3>&2 keeps a handle on the terminal,
+# so the echo still shows even when a call redirects its own stderr (2>/dev/null).
+exec 3>&2
+gpg() { { printf '  + gpg'; printf ' %q' "$@"; printf '\n'; } >&3; command gpg "$@"; }
+
 say()  { printf '%s\n' "$*"; }
 die()  { printf '❌ %s\n' "$*" >&2; exit 1; }
 warn() { printf '⚠️  %s\n' "$*"; }
