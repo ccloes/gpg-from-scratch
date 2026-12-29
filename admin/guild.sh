@@ -19,7 +19,7 @@ SCROLLS="$ROOT/scroll"
 say() { printf '%s\n' "$*"; }
 # Teaching aid: print main commands (gpg, tar) right before they run. Silence with: make TRACE=0 <target>
 exec 3>&2
-_echo_cmd() { [ "${TRACE:-1}" = 1 ] && { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; }
+_echo_cmd() { if [ "${TRACE:-1}" = 1 ]; then { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; fi; }
 gpg() { _echo_cmd gpg "$@"; command gpg "$@"; }
 tar() { _echo_cmd tar "$@"; command tar "$@"; }
 gpg --version 2>/dev/null | grep -q Kyber || { printf '❌ %s\n' "The admin console needs GnuPG 2.5+ with Kyber (post-quantum). From the repo root: make prereqs" >&2; exit 1; }

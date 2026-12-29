@@ -1,0 +1,3 @@
+# The image only needs the GnuPG build script. Keep everything else (incl. .env and admin keys) out of the build context.
+*
+!scripts/build-gnupg.sh

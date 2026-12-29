@@ -1,8 +1,30 @@
 {
-  "name": "gpg-from-scratch",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
-  "features": {
-    "ghcr.io/devcontainers/features/aws-cli:1": {}
-  },
-  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y make pinentry-curses && bash scripts/build-gnupg.sh && echo 'export GPG_TTY=$(tty)' >> ~/.bashrc"
+  "name": "GPG from Scratch (Cipher Guild)",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "lab",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "student",
+  "postCreateCommand": "verify-env.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "timonwong.shellcheck",
+        "ms-vscode.live-server",
+        "bierner.markdown-mermaid",
+        "yzhang.markdown-all-in-one"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.eol": "\n",
+        "files.insertFinalNewline": true,
+        "[shellscript]": {
+          "editor.tabSize": 2
+        },
+        "[markdown]": {
+          "editor.wordWrap": "on"
+        }
+      }
+    }
+  }
 }

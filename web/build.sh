@@ -7,7 +7,7 @@
 set -euo pipefail
 # Teaching aid: print main commands (npm, tar, python3) right before they run. Silence with: make TRACE=0 <target>
 exec 3>&2
-_echo_cmd() { [ "${TRACE:-1}" = 1 ] && { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; }
+_echo_cmd() { if [ "${TRACE:-1}" = 1 ]; then { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; fi; }
 npm() { _echo_cmd npm "$@"; command npm "$@"; }
 tar() { _echo_cmd tar "$@"; command tar "$@"; }
 python3() { _echo_cmd python3 "$@"; command python3 "$@"; }

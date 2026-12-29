@@ -1,0 +1,23 @@
+# Lab environment for the dev container (.devcontainer/devcontainer.json), or on its own:
+#   docker compose up -d --build && docker compose exec lab bash
+name: gpg-from-scratch
+
+services:
+  lab:
+    build:
+      context: .
+      dockerfile: .devcontainer/Dockerfile
+    image: gpg-from-scratch-lab
+    init: true
+    command: sleep infinity
+    working_dir: /workspace
+    volumes:
+      - .:/workspace:cached
+      # Your keys and your vault are NOT in the repo folder (never let git near them).
+      # Named volumes keep them across container rebuilds. `docker compose down -v` deletes them.
+      - gnupg-home:/home/student/.gnupg
+      - gpg-vault:/home/student/gpg-vault
+
+volumes:
+  gnupg-home:
+  gpg-vault:

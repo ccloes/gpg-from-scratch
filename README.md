@@ -83,7 +83,20 @@ make prereqs                         # builds GnuPG 2.5 from source if your dist
 </details>
 
 `<repo-url>` is the clone URL your instructor gives you. No `git clone` access? On the repo page choose **Code → Download ZIP**.
-Prefer containers? Open the repo in VS Code and choose **Reopen in Container**. (Your key then lives in the container. That's fine for practice, but for a key you'll keep, use your real machine.)
+<details><summary><b>🐳 Any OS: the dev container (nothing to install but Docker)</b></summary>
+
+The repo ships a standard [dev container](https://containers.dev): `.devcontainer/devcontainer.json` → `compose.yaml` (service `lab`) → `.devcontainer/Dockerfile`. It already has GnuPG 2.5 with post-quantum Kyber, git, make, python3 and the AWS CLI, and you work as the non-root user `student` in `/workspace`.
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine on Linux) and [VS Code](https://code.visualstudio.com/) with the **Dev Containers** extension.
+2. `git clone <repo-url>`, open the folder in VS Code, and choose **Reopen in Container**. The first build takes about 5 minutes, because it compiles GnuPG 2.5.
+3. When it finishes, `verify-env.sh` runs on its own and makes a throwaway post-quantum key to prove everything works. Run it again any time.
+
+No VS Code? `docker compose up -d --build && docker compose exec lab bash`. (GitHub Codespaces works too.)
+
+* **Your keys survive rebuilds.** `~/.gnupg` and your vault (`~/gpg-vault`) live in Docker volumes, not in the repo folder. `docker compose down -v` deletes them, so do Quest 2's backup first. For a key you'll keep using after class, consider your real machine.
+* **The field kit page:** right-click `web/encrypt.html` → **Show Preview** (Live Preview extension, preinstalled), or open the file from your computer's copy of the repo.
+* Skip `make prereqs` and the `GPG_TTY` line below: the container already has them.
+</details>
 
 **One more line** so passphrase prompts work in every terminal. Add it to `~/.bashrc` or `~/.zshrc`:
 ```bash

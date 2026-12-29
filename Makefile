@@ -6,7 +6,7 @@ SHELL := /bin/bash
 -include .env
 export STUDENT STUDENT_EMAIL VAULT
 
-.PHONY: help prereqs setup check quest whoami field-kit \
+.PHONY: help prereqs setup check quest whoami field-kit verify-env \
         verify-forge verify-insure verify-handshake verify-courier verify-notary verify-scroll \
         drop-key drop-keys drop-send drop-inbox clean-local
 
@@ -32,7 +32,10 @@ whoami: ## Print your key's fingerprint (read this to your partner!)
 	bash -c 'source scripts/lib.sh; require_student; f=$$(my_fpr); [ -n "$$f" ] || die "No key yet (Quest 1)"; say "$$STUDENT <$$STUDENT_EMAIL>"; say "$$(pretty_fpr $$f)"'
 
 field-kit: ## Open the browser encryption page (web/encrypt.html)
-	f="$(CURDIR)/web/encrypt.html"; echo "🧰 file://$$f"; (open "$$f" || xdg-open "$$f" || wslview "$$f") >/dev/null 2>&1 || echo "   (open that address in your browser)"
+	f="$(CURDIR)/web/encrypt.html"; echo "🧰 file://$$f"; (open "$$f" || xdg-open "$$f" || wslview "$$f") >/dev/null 2>&1 || echo "   (open that address in your browser. In the dev container: right-click web/encrypt.html → Show Preview)"
+
+verify-env: ## Check the tools every quest needs (runs automatically in the dev container)
+	@bash scripts/verify-env.sh
 
 ## ---- Quest checks (each one awards a badge) -------------------------------------
 verify-forge: ## Quest 1: you have your own keypair

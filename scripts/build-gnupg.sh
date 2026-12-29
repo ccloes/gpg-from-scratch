@@ -12,7 +12,7 @@ PREFIX="${PREFIX:-/opt/gnupg-2.5}"
 BIN_LINKS="${BIN_LINKS:-/usr/local/bin}"
 # Teaching aid: print main commands (git, gpg) right before they run. Silence with: make TRACE=0 <target>
 exec 3>&2
-_echo_cmd() { [ "${TRACE:-1}" = 1 ] && { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; }
+_echo_cmd() { if [ "${TRACE:-1}" = 1 ]; then { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; fi; }
 git() { _echo_cmd git "$@"; command git "$@"; }
 # Pinned release tags (tested together)
 VERS=(libgpg-error:libgpg-error-1.58 npth:npth-1.8 libassuan:libassuan-3.0.2 libksba:libksba-1.8.0 libgcrypt:libgcrypt-1.12.5 gnupg:gnupg-2.5.25)

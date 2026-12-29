@@ -9,7 +9,7 @@ run() { if [ "$DRY_RUN" = 1 ]; then say "   [dry-run] $*"; else say "   \$ $*"; 
 have() { command -v "$1" >/dev/null 2>&1; }
 # Teaching aid: print main commands (gpg) right before they run. Silence with: make TRACE=0 <target>
 exec 3>&2
-_echo_cmd() { [ "${TRACE:-1}" = 1 ] && { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; }
+_echo_cmd() { if [ "${TRACE:-1}" = 1 ]; then { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; fi; }
 gpg() { _echo_cmd gpg "$@"; command gpg "$@"; }
 pq_gpg() { have gpg && gpg --version 2>/dev/null | grep -q Kyber; }
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

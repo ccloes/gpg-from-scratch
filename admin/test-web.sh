@@ -10,7 +10,7 @@ say() { printf '%s\n' "$*"; }
 die() { printf '❌ %s\n' "$*" >&2; exit 1; }
 # Teaching aid: print main commands (gpg, curl) right before they run. Silence with: make TRACE=0 <target>
 exec 3>&2
-_echo_cmd() { [ "${TRACE:-1}" = 1 ] && { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; }
+_echo_cmd() { if [ "${TRACE:-1}" = 1 ]; then { printf '  $'; printf ' %q' "$@"; printf '\n'; } >&3; fi; }
 gpg() { _echo_cmd gpg "$@"; command gpg "$@"; }
 curl() { _echo_cmd curl "$@"; command curl "$@"; }
 # shellcheck disable=SC1091

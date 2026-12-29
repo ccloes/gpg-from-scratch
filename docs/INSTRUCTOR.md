@@ -16,6 +16,8 @@ The lab works with **no cloud resources at all**. The S3 Dead Drop (Quest 7) is 
 
 `cd admin && make check` verifies all of this.
 
+**Or use the dev container** (`.devcontainer/devcontainer.json` → `compose.yaml`, service `lab`, user `student`, `/workspace`). It has everything above except npm, including GnuPG 2.5. The admin keyring (`admin/.guild-gnupg/`) is inside the repo folder, so it stays on your machine (git-ignored). Students can use the same container, and it's the easiest path for WSL users. The first build compiles GnuPG (~5 minutes), so have students build it before class.
+
 ## Step A: seal the Guildmaster's scroll (required, ≈5 minutes)
 
 Until you do this, the repo has 🚧 **ADMIN PLACEHOLDER** markers in `README.md`, `guild.conf` and `scroll/README.md`, and Quest 6 tells students the scroll hasn't arrived.
