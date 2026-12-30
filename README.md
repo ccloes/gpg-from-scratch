@@ -213,3 +213,7 @@ out/                  your scratch folder for exported keys and messages (git-ig
 admin/                instructor console: Guild keys, sealing the scroll, S3 dead drop setup
 docs/                 concepts, post-quantum notes + references, cheat sheet, instructor guide
 ```
+
+## License
+
+[Apache License 2.0](LICENSE)
